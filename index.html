@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BPM Speed</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #101010;
+    color: white;
+    font-family: Arial;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 35px;
+}
+
+h1 {
+    color: red;
+    font-size: 45px;
+}
+
+#bpmText {
+    font-size: 45px;
+}
+
+.track {
+    width: 80%;
+    height: 8px;
+    background: #444;
+    position: relative;
+    border-radius: 20px;
+}
+
+.dot {
+    width: 35px;
+    height: 35px;
+    background: red;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    box-shadow: 0 0 20px red;
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    max-width: 650px;
+}
+
+button {
+    padding: 15px 22px;
+    border: none;
+    border-radius: 10px;
+    background: #292929;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: red;
+}
+
+.active {
+    background: red;
+}
+
+.stop {
+    background: #b00000;
+}
+</style>
+</head>
+
+<body>
+
+<h1>BPM SPEED</h1>
+
+<h2 id="bpmText">150 BPM</h2>
+
+<div class="track" id="track">
+    <div class="dot" id="dot"></div>
+</div>
+
+<div class="buttons">
+    <button onclick="setBPM(60,this)">60</button>
+    <button onclick="setBPM(80,this)">80</button>
+    <button onclick="setBPM(100,this)">100</button>
+    <button onclick="setBPM(120,this)">120</button>
+    <button onclick="setBPM(140,this)">140</button>
+    <button class="active" onclick="setBPM(150,this)">150</button>
+    <button onclick="setBPM(160,this)">160</button>
+    <button onclick="setBPM(180,this)">180</button>
+    <button onclick="setBPM(200,this)">200</button>
+    <button onclick="setBPM(250,this)">250</button>
+    <button onclick="setBPM(300,this)">300</button>
+</div>
+
+<button class="stop" onclick="toggle()" id="stopBtn">
+STOP
+</button>
+
+<script>
+const dot = document.getElementById("dot");
+const track = document.getElementById("track");
+const bpmText = document.getElementById("bpmText");
+
+let bpm = 150;
+let position = 0;
+let direction = 1;
+let running = true;
+let previousTime = 0;
+
+function setBPM(value, button) {
+    bpm = value;
+    bpmText.textContent = value + " BPM";
+
+    document.querySelectorAll(".buttons button")
+    .forEach(btn => btn.classList.remove("active"));
+
+    button.classList.add("active");
+}
+
+function toggle() {
+    running = !running;
+
+    document.getElementById("stopBtn").textContent =
+    running ? "STOP" : "START";
+
+    previousTime = 0;
+
+    if (running) {
+        requestAnimationFrame(animate);
+    }
+}
+
+function animate(time) {
+    if (!running) return;
+
+    if (previousTime === 0) previousTime = time;
+
+    let delta = (time - previousTime) / 1000;
+    previousTime = time;
+
+    let max = track.clientWidth - dot.offsetWidth;
+
+    position += direction * max * bpm / 60 * delta;
+
+    if (position >= max) {
+        position = max;
+        direction = -1;
+    }
+
+    if (position <= 0) {
+        position = 0;
+        direction = 1;
+    }
+
+    dot.style.left = position + "px";
+
+    requestAnimationFrame(animate);
+}
+
+requestAnimationFrame(animate);
+</script>
+
+</body>
+</html>
